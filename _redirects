@@ -1,10 +1,20 @@
-# Standard legacy arcade links now point to the full game pages.
-# Exact query matching and forced redirects are documented at:
+# ChickenTask is now tools only. Old game and account addresses go to the tools page.
 # https://docs.netlify.com/manage/routing/redirects/redirect-options/
-# Keep the fallback arcade.html for extra query parameters and non-Netlify hosts.
-/arcade game=scramble /word-scramble 301!
-/arcade game=daily /daily-word 301!
-/arcade game=reaction /reaction-time 301!
-/arcade.html game=scramble /word-scramble 301!
-/arcade.html game=daily /daily-word 301!
-/arcade.html game=reaction /reaction-time 301!
+/games /tools 301!
+/games.html /tools 301!
+/arcade /tools 301!
+/arcade.html /tools 301!
+/typing-game /tools 301!
+/typing-game.html /tools 301!
+/word-scramble /tools 301!
+/word-scramble.html /tools 301!
+/daily-word /tools 301!
+/daily-word.html /tools 301!
+/reaction-time /tools 301!
+/reaction-time.html /tools 301!
+/aim-trainer /tools 301!
+/aim-trainer.html /tools 301!
+/pet-the-chicken /tools 301!
+/pet-the-chicken.html /tools 301!
+/account /tools 301!
+/account.html /tools 301!

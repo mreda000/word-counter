@@ -12,12 +12,11 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 WIDTHS = [320, 375, 390, 414, 600, 768, 820, 1024, 1280, 1366, 1500,
           1699, 1700, 1719, 1720, 1795, 1796, 1800, 1920, 2050, 2560]
-PAGES = ['/', '/index.html', '/tools', '/games', '/word-counter', '/image-compressor',
+PAGES = ['/', '/index.html', '/tools', '/word-counter', '/image-compressor',
          '/qr-code-generator', '/grade-calculator', '/random-team-generator',
          '/gaming-name-generator', '/blog', '/blog-analyze-text', '/faq', '/how-to-use',
          '/image-to-text', '/pdf-merger', '/focus-timer', '/percentage-calculator',
-         '/aim-trainer', '/pet-the-chicken', '/typing-game', '/daily-word',
-         '/reaction-time', '/word-scramble', '/spin-the-wheel', '/arcade', '/About']
+         '/spin-the-wheel', '/contact', '/terms', '/About']
 STUB = """window.testAdRequests = 0; window.adsbygoogle = {push() {
  const ad = [...document.querySelectorAll('ins.adsbygoogle')].find(x => !x.dataset.testFilled);
  if (!ad) throw Error('Duplicate ad initialization');
@@ -32,7 +31,7 @@ STUB = """window.testAdRequests = 0; window.adsbygoogle = {push() {
 
 
 def fixture(path, existing_loader=False, short=False, optout=False):
-    maxwidth = 1320 if 'aim-trainer' in path else 1120
+    maxwidth = 1320 if 'wide-example' in path else 1120
     return f'''<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>:root{{--muted:#666;--surface:#fff;--line:#ddd}}*{{box-sizing:border-box}}body{{margin:0;font:16px Arial}}header{{height:72px;background:#eee}}main{{position:relative;max-width:{maxwidth}px;width:calc(100% - 32px);min-height:{500 if short else 900}px;margin:auto;background:#f7f7f7}}.controls{{position:absolute;bottom:0;left:0;right:0;height:44px;background:#bde}}footer{{height:90px;background:#eee}}.ambient{{display:none}}</style>
 {'<script src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4432960986920022"></script>' if existing_loader else ''}
@@ -106,7 +105,7 @@ def main():
             assert m['loaders'] == 1, m
 
         # Full screen-width matrix on standard and wide gameplay main layouts.
-        for path in ['/tools', '/aim-trainer']:
+        for path in ['/tools', '/wide-example']:
             for width in WIDTHS:
                 visit(path, width)
                 page.wait_for_function('document.querySelector(".ct-ad-placement--bottom ins") !== null')
@@ -138,7 +137,7 @@ def main():
         page.evaluate("document.querySelector('main').style.maxWidth='none'")
         page.wait_for_timeout(80); assert len(measure()['ads']) == 1
         # Pointer-locked gameplay and fullscreen hide side ads.
-        visit('/aim-trainer', 2050); page.wait_for_function('window.testAdRequests === 3')
+        visit('/wide-example', 2050); page.wait_for_function('window.testAdRequests === 3')
         for attr, event in [('pointerLockElement','pointerlockchange'), ('fullscreenElement','fullscreenchange')]:
             page.evaluate('''([a,e])=>{Object.defineProperty(document,a,{configurable:true,get:()=>document.querySelector('main')});document.dispatchEvent(new Event(e));}''',[attr,event])
             page.wait_for_timeout(50); assert len(measure()['ads'])==1
