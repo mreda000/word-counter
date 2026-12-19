@@ -33,13 +33,13 @@ async function main() {
       unit.style.background='#ddd'; unit.textContent='Test advertisement';
     }};
   });
-  await page.goto('https://chickentask.test/aim-trainer');
+  await page.goto('https://chickentask.test/word-counter');
   await page.waitForSelector('[data-ct-ad-position=bottom] ins');
   assert(!requests.some(x=>x.includes('googletagmanager.com')), 'GA4 loaded before consent');
   const defaults=await page.evaluate(()=>Array.from(window.dataLayer[0]));
   assert.deepEqual(defaults.slice(0,2), ['consent','default']);
   for (const k of ['analytics_storage','ad_storage','ad_user_data','ad_personalization']) assert.equal(defaults[2][k],'denied');
-  assert.equal(await page.locator('.game-guide').count(),1);
+  assert.equal(await page.locator('h1').count(),1);
   await page.getByRole('button',{name:'Privacy choices',exact:true}).click();
   assert.equal(await page.locator('#ct-analytics-status').innerText(),'Optional analytics: off.');
   await page.getByRole('button',{name:'Allow analytics',exact:true}).click();
@@ -72,8 +72,11 @@ async function main() {
     if(width===390 || width===2050) await page.screenshot({path:path.join(output,'privacy-ads-'+width+'.png'),fullPage:true});
   }
   // All public HTML pages initialize privacy before any advertising loader.
-  for (const name of ['aim-trainer','typing-game','daily-word','word-scramble','reaction-time','pet-the-chicken']) {
-    assert(fs.readFileSync(path.join(root,name+'.html'),'utf8').includes('class="page-card game-guide"'),name+' missing guide');
+  for (const name of ['pdf-merger','image-to-text','image-compressor','qr-code-generator','grade-calculator','focus-timer','spin-the-wheel','random-team-generator','gaming-name-generator','percentage-calculator']) {
+    assert(fs.readFileSync(path.join(root,name+'.html'),'utf8').includes('class="tool-explain tool-guide"'),name+' missing guide');
+  }
+  for (const name of ['games','typing-game','aim-trainer','pet-the-chicken','daily-word','word-scramble','reaction-time','arcade','account']) {
+    assert(!fs.existsSync(path.join(root,name+'.html')),name+' page should be removed (tools-only site)');
   }
   let pages=0;
   for (const filename of fs.readdirSync(root).filter(x=>x.endsWith('.html'))) {
@@ -85,7 +88,7 @@ async function main() {
     pages++;
   }
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({status:'passed',publicPagesChecked:pages,widths:[390,820,1500,2050,2560],checks:['consent defaults before tags','no GA4 before opt-in','opt-in load once','revocation persistence','consent expiry','correct unit per placement','160px clearance','no horizontal overflow','six guides in HTML']}));
+  console.log(JSON.stringify({status:'passed',publicPagesChecked:pages,widths:[390,820,1500,2050,2560],checks:['consent defaults before tags','no GA4 before opt-in','opt-in load once','revocation persistence','consent expiry','correct unit per placement','160px clearance','no horizontal overflow','tool guides in HTML','game and account pages removed']}));
   await browser.close();
 }
 main().catch(err=>{console.error(err);process.exitCode=1});

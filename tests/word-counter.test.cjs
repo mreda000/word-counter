@@ -102,15 +102,14 @@ assert.equal(result().charCount, '2', 'documented UTF-16 character measurement')
 ids.get('clearBtn').dispatch('click');
 assert.equal(input.value, ''); assert.equal(result().wordCount, '0');
 
-// Full shared script: the Firebase import is intentionally unavailable in this
-// VM and is handled by the site's own catch. No Firebase or ad scripts execute.
+// Full shared script. No ad scripts execute in this VM.
 vm.runInContext(fs.readFileSync(path.join(root, 'site.js'), 'utf8'), context);
 assert.equal(ids.get('themeToggle').events.click.length, 1, 'only one theme handler after integration');
 ids.get('themeToggle').dispatch('click');
 assert.equal(document.documentElement.dataset.theme, 'dark');
 assert.equal(stored.get('cmw-theme'), 'dark');
 assert.equal(ids.get('ambient').children.length, 24, 'only one particle set');
-assert.equal(nav.children.filter(node => node.className === 'account-nav-link').length, 1);
+assert.equal(nav.children.filter(node => node.className === 'account-nav-link').length, 0, 'the site has no accounts, so no sign-in link is added');
 assert.equal(head.children.filter(node => /\/ad-layout\.js\?/.test(node.src || '')).length, 1, 'manual ads now initialized on counter');
 assert.equal(head.children.filter(node => /\/analytics\.js\?/.test(node.src || '')).length, 1, 'shared consent-gated analytics loader');
 assert.match(html, /\.privacy-dialog\{/); assert.match(html, /\.privacy-actions\{/);
